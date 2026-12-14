@@ -390,7 +390,7 @@ def asset(name):
 MISSING_SCANS = set()
 
 
-def item_card(key, root, show_stamps=False):
+def item_card(key, root, show_stamps=False, show_id=True):
     it = ITEMS.get(key)
     if not it:
         return f"<!-- unknown item {esc(key)} -->"
@@ -407,12 +407,12 @@ def item_card(key, root, show_stamps=False):
         MISSING_SCANS.add(cid)
         return f"<!-- item {esc(key)} ({esc(cid)}) has no scan yet -->"
     scans = f'<div class="item__scans item__scans--{len(figs)}">{"".join(figs)}</div>' if figs else ""
-    title = it.get("title") or (f"Item {cid}" if cid.isdigit() else "")
+    title = it.get("title") or (f"Item {cid}" if cid.isdigit() and show_id else "")
     link = (f'<a class="item__link" href="{root}covers/{cid}.html?from={cover_srcs[cid][0]}">See this cover in Censors</a>'
             if cid in cover_srcs else "")
     desc = f'<p>{rich(it["description"])}</p>' if it.get("description") else ""
     # Only real inventory numbers are shown; internal ids like "forge1" are not.
-    meta = f'<p class="item__id">Item {cid}</p>' if cid.isdigit() and title != f"Item {cid}" else ""
+    meta = f'<p class="item__id">Item {cid}</p>' if show_id and cid.isdigit() and title != f"Item {cid}" else ""
     title_html = f'<p class="item__title">{esc(title)}</p>' if title else ""
     st = STAMPS.get(cid) if show_stamps else None
     stamps = f'<p class="item__id">Stamps: {esc(", ".join(st))}</p>' if st else ""
@@ -425,7 +425,7 @@ def build_doc(name, title, lead):
     src = open(os.path.join(HERE, "content", f"{name}.html"), encoding="utf-8").read()
     src = re.sub(r"^<!--.*?-->\n?", "", src, flags=re.S)
     src = re.sub(r'(?:<x-item key="[^"]+"></x-item>\s*)+',
-                 lambda m: '<div class="items">' + "".join(item_card(k, root, name == "collection") for k in re.findall(r'key="([^"]+)"', m.group(0))) + "</div>",
+                 lambda m: '<div class="items">' + "".join(item_card(k, root, name == "collection", name != "education") for k in re.findall(r'key="([^"]+)"', m.group(0))) + "</div>",
                  src)
 
     def detail(m):
