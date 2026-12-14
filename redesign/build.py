@@ -309,7 +309,7 @@ def card(cid, root, sid):
     return (f'<a class="card" id="card-{sid}-{cid}" data-cover="{cid}" href="{root}covers/{cid}.html?from={sid}">'
             f'<span class="card__img">{pic}</span>'
             f'<span class="card__title">{esc(route(cid))}</span>'
-            f'<span class="card__meta">{esc(cover_when(cid))}, item {cid}</span></a>')
+            f'<span class="card__meta">{esc(cover_when(cid))}</span></a>')
 
 
 def timeline(root, active=None, only=None, marker=None, compact=False):
@@ -401,18 +401,18 @@ def item_card(key, root, show_stamps=False, show_id=True):
         if im:
             m, l = im["m"], im["l"]
             dims = f' width="{m[1]}" height="{m[2]}"' if m[1] else ""
-            figs.append(f'<a class="scan__link" href="{root}{l[0]}" data-zoom><img src="{root}{m[0]}" alt="{label} of item {cid}"{dims} loading="lazy"></a>')
+            figs.append(f'<a class="scan__link" href="{root}{l[0]}" data-zoom><img src="{root}{m[0]}" alt="{label} of the item"{dims} loading="lazy"></a>')
     if show_stamps and not figs:
         # On the Collection page an item waits for its scan before it is shown.
         MISSING_SCANS.add(cid)
         return f"<!-- item {esc(key)} ({esc(cid)}) has no scan yet -->"
     scans = f'<div class="item__scans item__scans--{len(figs)}">{"".join(figs)}</div>' if figs else ""
-    title = it.get("title") or (f"Item {cid}" if cid.isdigit() and show_id else "")
+    title = it.get("title") or ""
     link = (f'<a class="item__link" href="{root}covers/{cid}.html?from={cover_srcs[cid][0]}">See this cover in Censors</a>'
             if cid in cover_srcs else "")
     desc = f'<p>{rich(it["description"])}</p>' if it.get("description") else ""
     # Only real inventory numbers are shown; internal ids like "forge1" are not.
-    meta = f'<p class="item__id">Item {cid}</p>' if show_id and cid.isdigit() and title != f"Item {cid}" else ""
+    meta = ""  # inventory numbers are private to the collection and are not shown
     title_html = f'<p class="item__title">{esc(title)}</p>' if title else ""
     st = STAMPS.get(cid) if show_stamps else None
     stamps = f'<p class="item__id">Stamps: {esc(", ".join(st))}</p>' if st else ""
@@ -597,7 +597,7 @@ def build_covers():
             dims = f' width="{m[1]}" height="{m[2]}"' if m[1] else ""
             cap = label + (". Numbers match the notes below; censor marks are numbered in rust." if spots and side == "front" else ".")
             return (f'<figure class="sheet scanfig"><div class="scanfig__frame">'
-                    f'<a class="scan__link" href="{root}{l[0]}" data-zoom><img src="{root}{m[0]}" alt="{label} of item {cid}"{dims}></a>'
+                    f'<a class="scan__link" href="{root}{l[0]}" data-zoom><img src="{root}{m[0]}" alt="{label} of the cover"{dims}></a>'
                     f'{spots}</div><figcaption>{cap}</figcaption></figure>')
 
         scans = figure("front", front, "Front") + figure("back", back, "Back")
@@ -667,7 +667,7 @@ def build_covers():
                           "Received" + days if c.get("received") else "Destination"))
         journey = "".join(f'<li class="{cls}"><strong>{t}</strong><span>{d}</span></li>' for cls, t, d in steps)
 
-        details = [("Item", f'{cid}, {esc(c.get("kind", "item").lower())}'), ("Rate", esc(c.get("rate", ""))),
+        details = [("Type", esc(c.get("kind", "Item"))), ("Rate", esc(c.get("rate", ""))),
                    ("Franking", esc(c.get("stamps", ""))),
                    ("Sources", ", ".join(f'<a href="{root}censors.html#{s}">{esc(src_by_id[s]["name"])}</a>' for s in sids))]
         dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in details if v)
@@ -705,8 +705,8 @@ def build_covers():
   {notes}
   {''.join(bottoms)}
 </div>"""
-        write(f"covers/{cid}.html", page(f"{route(cid)} ({cid}) · Persian Postal History", body, root, "Censors",
-                                         f"{route(cid)}, item {cid}, with its censor marks."))
+        write(f"covers/{cid}.html", page(f"{route(cid)} · Persian Postal History", body, root, "Censors",
+                                         f"{route(cid)}, with its censor marks."))
 
 
 def build_marks():
