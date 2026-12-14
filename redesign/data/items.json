@@ -1524,19 +1524,9 @@
   "title": "Postcard PC45, 12 chahi surcharged 2 Ch. 1925",
   "description": "Sent from Kermanshah, dated 27 Esfand 1304 (March 1926). The back carries a printed Nowruz greeting."
  },
- "stationery-200005": {
-  "id": "200005",
-  "title": "Wrapper, 1 chahi",
-  "description": "Sent from Tehran to Hemer, Westphalia, Germany, with a sender's cachet in violet."
- },
  "stationery-200008": {
   "id": "200008",
   "title": "Wrapper, 3 chahi",
   "description": "Sent from Tehran to Ziegler & Co. in Tabriz in September 1910, with the Ziegler & Co. Tehran cachet dated 8 September 1910 on the back."
- },
- "stationery-200009": {
-  "id": "200009",
-  "title": "Wrapper, 1 chahi",
-  "description": "Sent from Tabriz to Weissenburg, Bavaria, Germany, with a Weissenburg arrival postmark on the back."
  }
 }
