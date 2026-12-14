@@ -249,7 +249,7 @@ def crop(cid, side, box, n):
 # ---------------------------------------------------------------- layout
 NAV = [("Home", "index.html"), ("Collection", "collection.html"),
        ("Censors", "censors.html"), ("Education", "education.html"),
-       ("Forgeries", "forgery.html"), ("Resources", "resources.html")]
+       ("Resources", "resources.html")]
 
 
 def page(title, body, root, active, description=""):
@@ -459,16 +459,16 @@ def build_doc(name, title, lead):
         lis = "".join(f'<li class="toc__l{l}"><a href="#{i}">{esc(html.unescape(t))}</a></li>' for l, i, t in toc)
         toc_html = (f'<nav class="toc" aria-label="On this page"><details open><summary>On this page</summary>'
                     f'<ol>{lis}</ol></details></nav>')
-    # Education has two pages, Reading a cover and Postal rates, joined by tabs.
+    # Education has three pages, Reading a cover, Postal rates and Forgeries, joined by tabs.
     CURRENT = ' aria-current="page"'
     crumbs = ""
-    if name in ("education", "rate"):
-        tabs = [("education", "Reading a cover"), ("rate", "Postal rates")]
+    if name in ("education", "rate", "forgery"):
+        tabs = [("education", "Reading a cover"), ("rate", "Postal rates"), ("forgery", "Forgeries")]
         crumbs = ('<div class="wrap"><nav class="subnav" aria-label="Education">'
                   + "".join(f'<a href="{root}{n}.html"{CURRENT if n == name else ""}>{esc(l)}</a>' for n, l in tabs)
                   + '</nav></div>')
     back = (f'<div class="wrap"><nav class="bottomnav"><a href="{root}education.html">Back to Reading a cover</a></nav></div>'
-            if name == "rate" else "")
+            if name in ("rate", "forgery") else "")
     body = f"""{crumbs}
 <section class="wrap pagehead">
   <h1 class="display">{esc(title)}</h1>
@@ -482,7 +482,7 @@ def build_doc(name, title, lead):
 
 
 def title_nav(name):
-    return {"education": "Education", "rate": "Education", "forgery": "Forgeries",
+    return {"education": "Education", "rate": "Education", "forgery": "Education",
             "collection": "Collection", "resources": "Resources"}[name]
 
 
@@ -494,8 +494,7 @@ def build_home():
     sections = [
         ("Collection", "collection.html", "Notable items: the many ways to make up a rate, charity stamps, mixed frankings and more."),
         ("Censors", "censors.html", f"Who read the mail, and when: {total} censored items from nine sources, from the first Persian controls of 1910 to Reza Khan’s army."),
-        ("Education", "education.html", "What you will find on a typical cover of the era: addresses, manuscript dates, postmarks, postbox, postage due and registration marks, and the postal rates of the era, each shown on a cover that paid it."),
-        ("Forgeries", "forgery.html", "Common and less common forgeries, and how to tell them apart."),
+        ("Education", "education.html", "What you will find on a typical cover of the era: addresses, manuscript dates, postmarks, postbox, postage due and registration marks, the postal rates of the era, each shown on a cover that paid it, and how to tell a forgery."),
         ("Resources", "resources.html", "Books, catalogues and societies for the postal history of Iran."),
     ]
     idx = "".join(f'<li><a href="{h}"><span class="index__name">{n}</span><span class="index__text">{t}</span></a></li>'
